@@ -2,6 +2,10 @@
 
 Programlama 1 · 2026–2027 Güz · Burak Demir
 
+[Proje raporu (5 sayfa)](docs/Proje-Raporu.pdf) ·
+[Sunum (PDF)](docs/Sunum.pdf) · [Sunum (PowerPoint)](docs/Sunum.pptx) ·
+[Yedek demo](docs/demo/)
+
 Bir klasörde biriken ders notlarını, fotoğrafları ve diğer dosyaları
 uzantılarına göre ayıran Türkçe konsol uygulaması. Kullanıcı önce taşıma
 planını görür. Hedefte aynı adlı bir dosya varsa iki kopya da korunur.
@@ -39,6 +43,15 @@ Atlandı: notlar.txt | Hedefte aynı ad var
 Tamam: veri.xyz -> Diğer\veri.xyz
 Geri alındı: 6 | Atlandı: 0
 ```
+
+![Örnek çalışmada altı dosya taşındı, notlar.txt atlandı](docs/demo/05-sonuc.png)
+
+Yedek görseller, örnek klasörde çalıştırılan konsol uygulamasının giriş ve
+çıkışlarından sunum için oluşturuldu. Adımlar sırasıyla
+[başlangıç](docs/demo/01-baslangic.png), [sayım](docs/demo/02-sayim.png),
+[önizleme](docs/demo/03-plan.png), [iptal](docs/demo/04-iptal.png),
+[taşıma](docs/demo/05-sonuc.png), [rapor](docs/demo/06-rapor.png),
+[geri alma](docs/demo/07-geri-al.png) ve [son kontrol](docs/demo/08-kontrol.png).
 
 ## Kendi klasörümde nasıl kullanırım?
 
