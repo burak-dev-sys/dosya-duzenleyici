@@ -3,7 +3,7 @@
 from pathlib import Path
 from stat import FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_SYSTEM
 
-from src.analiz import kategori_bul
+from src.analiz import KATEGORILER, kategori_bul
 
 
 def baglanti_mi(yol):
@@ -62,11 +62,14 @@ class DosyaDuzenleyici:
     def planla(self):
         """Alt klasörlere girmeden kaynak, hedef ve dosya bilgisini toplar."""
         plan = []
+        # Örneğin "Belgeler" adlı bir dosyayı önce taşırsak plan değişir.
+        ayrilan = list(KATEGORILER) + ["Diğer", "Düzenleme Raporları"]
+        korunan = [self.klasor / ad for ad in ayrilan]
         gizli = FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM
         for dosya in sorted(self.klasor.iterdir()):
             if dosya.name.startswith(".") or baglanti_mi(dosya):
                 continue
-            if not dosya.is_file():
+            if dosya in korunan or not dosya.is_file():
                 continue
             bilgi = dosya.stat()
             if getattr(bilgi, "st_file_attributes", 0) & gizli:
@@ -90,8 +93,9 @@ class DosyaDuzenleyici:
                 satirlar.append(f"Atlandı: {kaynak.name} | {neden}")
             else:
                 ters.append((hedef, kaynak, bilgi))
+                ilk = kaynak.relative_to(self.klasor)
                 yer = hedef.relative_to(self.klasor)
-                satirlar.append(f"Tamam: {kaynak.name} -> {yer}")
+                satirlar.append(f"Tamam: {ilk} -> {yer}")
         if geri:
             self.geri_plani = kalan
         elif ters:

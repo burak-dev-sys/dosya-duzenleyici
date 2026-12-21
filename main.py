@@ -39,12 +39,15 @@ def klasor_sec(secim, mevcut):
 def onizle(plan, klasor):
     """Her hedefi ve olası engelleri işlemden önce gösterir."""
     print(f"\nÖNİZLEME  |  {len(plan)} dosya")
+    durumlar = []
     for kaynak, hedef, bilgi in plan:
         neden = engel(hedef)
+        durumlar.append(neden)
         durum = f"  [Atla: {neden}]" if neden else ""
         ilk = kaynak.relative_to(klasor)
         son = hedef.relative_to(klasor)
         print(f"  {ilk} -> {son}{durum}")
+    return durumlar
 
 
 def incele(secim, plan):
@@ -73,15 +76,18 @@ def islem_yap(secim, duzenleyici):
     if secim in ("2", "5"):
         incele(secim, plan)
         return
-    onizle(plan, duzenleyici.klasor)
+    durumlar = onizle(plan, duzenleyici.klasor)
     if secim == "3":
         return
     soru = "Son taşıma geri alınsın mı?" if geri else "Dosyalar taşınsın mı?"
-    if onay(soru):
-        for satir in duzenleyici.uygula(plan, geri):
-            print(satir)
-    else:
+    if not onay(soru):
         print("İptal edildi. Dosyalar yerinde kaldı.")
+        return
+    if durumlar != [engel(hedef) for kaynak, hedef, bilgi in plan]:
+        print("Hedefler değişti. Lütfen yeniden önizleyin.")
+        return
+    for satir in duzenleyici.uygula(plan, geri):
+        print(satir)
 
 
 def main():
