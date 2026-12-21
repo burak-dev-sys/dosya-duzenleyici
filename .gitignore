@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/
+.idea/
+.env
+Thumbs.db
+desktop.ini
+ornekler/
+Düzenleme Raporları/
