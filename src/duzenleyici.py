@@ -1,4 +1,4 @@
-"""Seçilen klasör için bir taşıma planı hazırlar."""
+"""Tek klasör için önizleme, taşıma ve geri alma işlemleri."""
 
 from pathlib import Path
 from stat import FILE_ATTRIBUTE_HIDDEN, FILE_ATTRIBUTE_SYSTEM
@@ -22,6 +22,23 @@ def engel(hedef):
     return ""
 
 
+def tasi(kaynak, hedef, bilgi):
+    """Önizlemeden sonra değişen dosyaları ve dolu hedefleri atlar."""
+    if baglanti_mi(kaynak.parent) or baglanti_mi(kaynak):
+        return "Kaynak bir bağlantı"
+    simdi = kaynak.stat()
+    if (bilgi.st_ino != simdi.st_ino or bilgi.st_size != simdi.st_size
+            or bilgi.st_mtime_ns != simdi.st_mtime_ns):
+        return "Dosya değişti"
+    neden = engel(hedef)
+    if neden:
+        return neden
+    hedef.parent.mkdir(exist_ok=True)
+    # Windows'ta rename, son anda aynı ad oluşursa da üzerine yazmaz.
+    kaynak.rename(hedef)
+    return ""
+
+
 class DosyaDuzenleyici:
     """Bir klasörün düzenleme işlemlerini yönetir."""
 
@@ -36,6 +53,11 @@ class DosyaDuzenleyici:
         proje = Path(__file__).resolve().parent.parent
         if self.klasor.parent == self.klasor or self.klasor == proje:
             raise ValueError("Sürücü kökünü veya proje klasörünü seçmeyin.")
+        if proje in self.klasor.parents:
+            if proje / "ornekler" not in self.klasor.parents:
+                raise ValueError("Proje içinden yalnız demo klasörü seçin.")
+        self.geri_plani = []
+        self.sonuc = []
 
     def planla(self):
         """Alt klasörlere girmeden kaynak, hedef ve dosya bilgisini toplar."""
@@ -52,3 +74,29 @@ class DosyaDuzenleyici:
             hedef = self.klasor / kategori_bul(dosya) / dosya.name
             plan.append((dosya, hedef, bilgi))
         return plan
+
+    def uygula(self, plan, geri=False):
+        """Onaylanan listeyi işler, başarısız dosyaların nedenini saklar."""
+        ters = []
+        kalan = []
+        satirlar = []
+        for kaynak, hedef, bilgi in plan:
+            try:
+                neden = tasi(kaynak, hedef, bilgi)
+            except OSError as hata:
+                neden = hata.strerror or "Dosya işlemi başarısız"
+            if neden:
+                kalan.append((kaynak, hedef, bilgi))
+                satirlar.append(f"Atlandı: {kaynak.name} | {neden}")
+            else:
+                ters.append((hedef, kaynak, bilgi))
+                yer = hedef.relative_to(self.klasor)
+                satirlar.append(f"Tamam: {kaynak.name} -> {yer}")
+        if geri:
+            self.geri_plani = kalan
+        elif ters:
+            self.geri_plani = ters
+        islem = "Geri alındı" if geri else "Taşındı"
+        ozet = f"{islem}: {len(ters)} | Atlandı: {len(kalan)}"
+        self.sonuc = [ozet] + satirlar
+        return self.sonuc
